@@ -24,28 +24,17 @@ import { FONT } from './theme';
 export type IconName = keyof typeof Feather.glyphMap;
 
 export const S = {
-  // student colours; other niches replace the ones below through PaletteContext
-  green: '#0D523F',
-  lime: '#D9F26A',
+  green: '#1A2C8F',
+  lime: '#FFC53D',
   ink: '#14161F',
-  muted: '#4F5A55',
-  bg: '#F3F8F1',
-  border: '#D5E2D0',
-  soft: '#EEF6DA',
+  muted: '#4B5270',
+  bg: '#F5F6FC',
+  border: '#D9DCEA',
+  soft: '#EEF1FF',
   danger: '#B91C1C',
   dangerSoft: '#FEF2F2',
   warn: '#8A4B08',
   warnSoft: '#FEF3C7',
-};
-
-export const CREATOR_PALETTE: typeof S = {
-  ...S,
-  green: '#7B1E4E',
-  lime: '#FFB199',
-  muted: '#5C4F56',
-  bg: '#FDF4F1',
-  border: '#F0D8D0',
-  soft: '#FDF0EC',
 };
 
 /** `green` is the niche's main colour and `lime` its accent. */
@@ -285,7 +274,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingBottom: 14, backgroundColor: S.green },
   back: { width: 44, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: FONT.extrabold, fontSize: 22, color: '#FFFFFF' },
-  subtitle: { fontFamily: FONT.regular, fontSize: 13, lineHeight: 18, color: '#DCEAE3' },
+  subtitle: { fontFamily: FONT.regular, fontSize: 13, lineHeight: 18, color: '#DBE1FF' },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   footer: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderColor: S.border },
   card: { gap: 10, padding: 16, borderWidth: 2, borderBottomWidth: 5, borderColor: S.ink, borderRadius: 18, backgroundColor: '#FFFFFF' },

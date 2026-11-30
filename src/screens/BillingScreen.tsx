@@ -1,14 +1,12 @@
 import * as Linking from 'expo-linking';
 
 import { SITE_URL } from '../api';
-import { useAuth } from '../auth';
 import { billingApi } from '../common';
 import { useLoad } from '../useLoad';
 import { Body, Btn, Card, Gate, Note, Screen } from '../ui';
 
 // Payment runs on the website: the Razorpay checkout cannot run inside Expo Go
 export function BillingScreen() {
-  const { user } = useAuth();
   const { data, error, loading, reload } = useLoad(() => billingApi());
   const subscription = data?.subscription;
 
@@ -38,7 +36,7 @@ export function BillingScreen() {
             );
           })}
 
-          <Btn title="Manage plan on website" icon="external-link" kind="primary" onPress={() => Linking.openURL(`${SITE_URL}/${user?.account_type}/billing`)} />
+          <Btn title="Manage plan on website" icon="external-link" kind="primary" onPress={() => Linking.openURL(`${SITE_URL}/billing`)} />
           <Body small muted center>
             Payments and invoices are on the website. When you come back, pull down to refresh.
           </Body>

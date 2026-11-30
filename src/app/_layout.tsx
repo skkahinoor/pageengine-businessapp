@@ -42,6 +42,9 @@ function Root() {
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="index" />
       </Stack.Protected>
+      <Stack.Protected guard={!!user}>
+        <Stack.Screen name="business" />
+      </Stack.Protected>
       <Stack.Protected guard={!user}>
         <Stack.Screen name="login" />
       </Stack.Protected>
