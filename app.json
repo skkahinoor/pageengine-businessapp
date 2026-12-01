@@ -28,12 +28,13 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#101B5C",
           "imageWidth": 220
         }
       ],
       "expo-font",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-asset"
     ],
     "scheme": "pageengine-business"
   }

@@ -22,9 +22,9 @@ export class ApiError extends Error {
 }
 
 let authToken: string | null = null;
-let onUnauthorized: (() => void) | null = null;
+let onUnauthorized: ((path: string) => void) | null = null;
 
-export function setAuth(token: string | null, unauthorized?: () => void) {
+export function setAuth(token: string | null, unauthorized?: (path: string) => void) {
   authToken = token;
   if (unauthorized) onUnauthorized = unauthorized;
 }
@@ -57,8 +57,8 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok || !data) {
-    // A token that stopped working (expired, or a newer login elsewhere) ends the session
-    if (res.status === 401 && token && token === authToken && path !== '/auth/logout') onUnauthorized?.();
+    // The server refused the token; the session check decides whether to log out
+    if (res.status === 401 && token && token === authToken && !path.startsWith('/auth/')) onUnauthorized?.(path);
     // Laravel sends { message, errors: { field: [...] } }
     const field = data?.errors?.email ? 'email' : data?.errors?.password ? 'password' : undefined;
     const first = data?.errors ? (Object.values(data.errors)[0] as string[] | undefined)?.[0] : undefined;

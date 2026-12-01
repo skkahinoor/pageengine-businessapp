@@ -1,7 +1,8 @@
-import { businessApi, openSite } from '../../business/data';
+import { businessApi } from '../../business/data';
 import { Numbers } from '../../business/parts';
 import { Body, Btn, Card, Gate, Screen } from '../../ui';
 import { useLoad } from '../../useLoad';
+import { openPayment } from '../../web';
 
 // Buying credits is on the website: the payment checkout cannot run inside Expo Go
 export default function Credits() {
@@ -24,7 +25,7 @@ export default function Credits() {
               ['Used', String(balance.data.total_debited)],
             ]}
           />
-          <Btn title="Buy credits on website" icon="external-link" kind="primary" onPress={() => openSite('/credits')} />
+          <Btn title="Buy credits on website" icon="external-link" kind="primary" onPress={() => openPayment('/credits')} />
           <Body small muted center>
             1 credit = ₹1. When you come back, pull down to refresh.
           </Body>

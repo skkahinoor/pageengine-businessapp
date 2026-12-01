@@ -10,7 +10,6 @@ export const NICHES = {
     soft: '#EEF1FF',
     headline: 'Take your business online',
     sub: 'AI website, products, courses and enquiries in one place.',
-    signup: 'https://pageengine.in/register',
   },
   creator: {
     label: 'Creator',
@@ -20,7 +19,6 @@ export const NICHES = {
     soft: '#FDF0EC',
     headline: 'One link for all your content',
     sub: 'Link-in-bio, media kit and brand enquiries.',
-    signup: 'https://pageengine.in/creator/register',
   },
   student: {
     label: 'Student',
@@ -30,7 +28,6 @@ export const NICHES = {
     soft: '#EEF6DA',
     headline: 'Start your career here',
     sub: 'Resume, ATS score, portfolio and job openings.',
-    signup: 'https://pageengine.in/student/register',
   },
 } as const;
 

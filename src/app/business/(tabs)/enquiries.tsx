@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
+import { showAlert } from '../../../alert';
 import { businessApi, type Inquiry, type Website } from '../../../business/data';
 import { useAction, WebsiteScreen } from '../../../business/parts';
 import { Body, Btn, Card, Chip, Gate, Row } from '../../../ui';
@@ -14,7 +14,7 @@ const STATUSES = [
   ['closed', 'Closed'],
 ];
 
-const open = (url: string, fallback: string) => Linking.openURL(url).catch(() => Alert.alert('No app to reply with', fallback));
+const open = (url: string, fallback: string) => Linking.openURL(url).catch(() => showAlert('No app to reply with', fallback));
 
 function Inbox({ website }: { website: Website }) {
   const { data, error, loading, reload } = useLoad(() => businessApi.inquiries(website.id), String(website.id));
@@ -25,7 +25,7 @@ function Inbox({ website }: { website: Website }) {
   const shown = all.filter((item) => filter === 'all' || group(item.status) === filter);
 
   const remove = (item: Inquiry) =>
-    Alert.alert(`Delete enquiry from ${item.name}?`, 'This cannot be undone.', [
+    showAlert(`Delete enquiry from ${item.name}?`, 'This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => run(`delete-${item.id}`, () => businessApi.removeInquiry(item.id)) },
     ]);

@@ -1,5 +1,5 @@
 // Same API and sections as the website's business dashboard
-import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 
 import { api, SITE_URL } from '../api';
 
@@ -187,13 +187,16 @@ const SECTIONS: Record<string, Section[]> = {
 export const sectionsFor = (category?: string | null) => SECTIONS[category ?? ''] ?? SECTIONS.other;
 
 export const websiteUrl = (slug: string) => `${SITE_URL}/${slug}`;
-export const openSite = (path: string) => Linking.openURL(`${SITE_URL}${path}`);
+
+export const openCreate = () => router.push('/business/create');
+export const openTemplates = () => router.push('/business/templates');
+export const openEditor = (id: number) => router.push({ pathname: '/business/edit/[id]', params: { id: String(id) } });
 
 export const businessApi = {
   dashboard: () => api<Dashboard>('/dashboard'),
   setStatus: (id: number, status: 'draft' | 'published') => api(`/pages/${id}/status`, { method: 'PUT', body: { status } }),
   remove: (id: number) => api(`/pages/${id}`, { method: 'DELETE' }),
-  analytics: (range: string) => api<Analytics>(`/analytics?timeRange=${range}`),
+  analytics: (range: string, website: number) => api<Analytics>(`/analytics?timeRange=${range}&page_id=${website}`),
   credits: () => api<Credits>('/credits/balance'),
   creditHistory: () => api<{ data: CreditEntry[] }>('/credits/transactions?per_page=30'),
   inquiries: (website: number) => api<{ data: Inquiry[] }>(`/coaching-inquiries?website_id=${website}`),

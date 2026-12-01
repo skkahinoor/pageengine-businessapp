@@ -24,13 +24,13 @@ export function Field({ label, icon, color, error, password, ref, ...input }: Pr
         <Feather name={icon} size={18} color={focused ? color : COLORS.placeholder} />
         <TextInput
           ref={ref}
+          autoCapitalize="none"
+          autoCorrect={false}
           {...input}
           accessibilityLabel={label}
           style={styles.input}
           placeholderTextColor={COLORS.placeholder}
           secureTextEntry={password && !visible}
-          autoCapitalize="none"
-          autoCorrect={false}
           selectionColor={color}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}

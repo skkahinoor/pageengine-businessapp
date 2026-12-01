@@ -1,48 +1,29 @@
 import { Feather } from '@expo/vector-icons';
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { showAlert } from '../alert';
 import { FONT } from '../theme';
-import { Body, Btn, Card, Chip, Gate, Row, S, Screen, type IconName } from '../ui';
+import { Body, Btn, Card, Gate, S, Screen, type IconName } from '../ui';
 import { useLoad } from '../useLoad';
-import { businessApi, openSite, type Website } from './data';
+import { businessApi, openCreate, type Website } from './data';
+import { useActiveWebsite, WebsiteSwitcher } from './websites';
 
-let chosenId = 0;
-const listeners = new Set<() => void>();
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-};
-
-export function chooseWebsite(id: number) {
-  chosenId = id;
-  listeners.forEach((listener) => listener());
-}
-
-/** Screens that work on one website share this loading and the website picker. */
+/** Screens that work on one website share this loading and the website switcher. */
 export function WebsiteScreen({ title, subtitle, children }: { title: string; subtitle?: string; children: (website: Website) => ReactNode }) {
   const { data, error, loading, reload } = useLoad(() => businessApi.dashboard());
-  const id = useSyncExternalStore(subscribe, () => chosenId);
-  const website = data?.pages.find((page) => page.id === id) ?? data?.pages[0];
+  const website = useActiveWebsite(data?.pages);
 
   return (
     <Screen title={title} subtitle={subtitle} onRefresh={reload} refreshing={loading && !!data}>
       <Gate loading={loading} error={error} retry={reload} ready={!!data} />
       {data && !website && (
         <Card>
-          <Body>Create your website first. You can do that on pageengine.in.</Body>
-          <Btn title="Create website" icon="external-link" kind="primary" onPress={() => openSite('/pages/create')} />
+          <Body>Create your website first.</Body>
+          <Btn title="Create website" icon="plus" kind="primary" onPress={() => openCreate()} />
         </Card>
       )}
-      {data && data.pages.length > 1 && website && (
-        <Row>
-          {data.pages.map((page) => (
-            <Chip key={page.id} label={page.business_name ?? page.slug} selected={page.id === website.id} onPress={() => chooseWebsite(page.id)} />
-          ))}
-        </Row>
-      )}
+      {data && website && <WebsiteSwitcher websites={data.pages} active={website} canCreate={data.can_create_website} />}
       {website && children(website)}
     </Screen>
   );
@@ -58,7 +39,7 @@ export function useAction(after?: () => Promise<unknown>) {
       await after?.();
       return true;
     } catch (e) {
-      Alert.alert('Something went wrong', e instanceof Error ? e.message : '');
+      showAlert('Something went wrong', e instanceof Error ? e.message : '', undefined, 'error');
       return false;
     } finally {
       setBusy('');

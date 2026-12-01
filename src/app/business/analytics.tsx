@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { businessApi } from '../../business/data';
 import { Numbers } from '../../business/parts';
+import { useActiveWebsite, WebsiteSwitcher } from '../../business/websites';
 import { billingApi } from '../../common';
 import { Body, Btn, Card, Chip, Gate, Row, S, Screen, type IconName } from '../../ui';
 import { useLoad } from '../../useLoad';
@@ -35,7 +36,13 @@ const percent = (share: string) => parseInt(share, 10) || 0;
 // The same numbers and the same free and paid parts as pageengine.in/analytics
 export default function Analytics() {
   const [range, setRange] = useState('7d');
-  const { data, error, loading, reload } = useLoad(() => businessApi.analytics(range), range);
+  const dashboard = useLoad(() => businessApi.dashboard());
+  const website = useActiveWebsite(dashboard.data?.pages);
+  const { data, error, loading, reload } = useLoad(
+    // nothing is asked until it is known which website is open
+    () => (website ? businessApi.analytics(range, website.id) : Promise.resolve(undefined)),
+    `${range}-${website?.id ?? 0}`,
+  );
   const billing = useLoad(() => billingApi());
   const paid = Boolean(billing.data?.subscription.is_pro);
 
@@ -60,12 +67,14 @@ export default function Analytics() {
 
   return (
     <Screen title="Analytics" back onRefresh={reload} refreshing={loading && !!data}>
+      {dashboard.data && website && <WebsiteSwitcher websites={dashboard.data.pages} active={website} canCreate={dashboard.data.can_create_website} />}
+      {dashboard.data && !website && <Gate loading={false} error="Create your website first." retry={dashboard.reload} ready={false} />}
       <Row>
         {RANGES.map(([id, label]) => (
           <Chip key={id} label={label} selected={range === id} onPress={() => setRange(id)} />
         ))}
       </Row>
-      <Gate loading={loading} error={error} retry={reload} ready={!!data} />
+      {(website || !dashboard.data) && <Gate loading={loading || !website} error={dashboard.error || error} retry={() => (website ? reload() : dashboard.reload())} ready={!!data} />}
 
       {data && (
         <>

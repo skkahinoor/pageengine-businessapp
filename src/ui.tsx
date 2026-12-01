@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AlertHost } from './alert';
 import { FONT } from './theme';
 
 export type IconName = keyof typeof Feather.glyphMap;
@@ -36,6 +37,9 @@ export const S = {
   warn: '#8A4B08',
   warnSoft: '#FEF3C7',
 };
+
+/** Opens the side menu; screens without a back button show it in their header. */
+export const MenuContext = createContext<(() => void) | null>(null);
 
 /** `green` is the niche's main colour and `lime` its accent. */
 export const PaletteContext = createContext(S);
@@ -55,6 +59,7 @@ type ScreenProps = {
 export function ScreenHeader({ title, subtitle, back }: { title: string; subtitle?: string; back?: boolean }) {
   const insets = useSafeAreaInsets();
   const P = usePalette();
+  const openMenu = useContext(MenuContext);
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + 10, backgroundColor: P.green }]}>
@@ -62,6 +67,11 @@ export function ScreenHeader({ title, subtitle, back }: { title: string; subtitl
       {back && (
         <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel="Go back">
           <Feather name="arrow-left" size={22} color="#FFFFFF" />
+        </Pressable>
+      )}
+      {!back && openMenu && (
+        <Pressable onPress={openMenu} style={styles.menu} accessibilityRole="button" accessibilityLabel="Open menu">
+          <Feather name="menu" size={22} color="#FFFFFF" />
         </Pressable>
       )}
       <View style={styles.flex}>
@@ -163,7 +173,7 @@ export function Btn({ title, onPress, icon, kind = 'secondary', disabled, busy, 
         styles.btn,
         kind === 'primary' && { backgroundColor: P.green, borderColor: P.green },
         kind === 'danger' && { borderColor: S.danger },
-        pressed && { opacity: 0.7 },
+        pressed && { opacity: 0.75, transform: [{ scale: 0.98 }] },
         disabled && { opacity: 0.45 },
       ]}>
       {busy ? <ActivityIndicator size="small" color={color} /> : icon && <Feather name={icon} size={16} color={color} />}
@@ -259,6 +269,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
+      <AlertHost />
     </Modal>
   );
 }
@@ -271,13 +282,24 @@ const styles = StyleSheet.create({
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: S.border, borderRadius: 12 },
   screen: { flex: 1, backgroundColor: S.bg },
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingBottom: 14, backgroundColor: S.green },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 18, backgroundColor: S.green, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  menu: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' },
   back: { width: 44, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: FONT.extrabold, fontSize: 22, color: '#FFFFFF' },
   subtitle: { fontFamily: FONT.regular, fontSize: 13, lineHeight: 18, color: '#DBE1FF' },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   footer: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderColor: S.border },
-  card: { gap: 10, padding: 16, borderWidth: 2, borderBottomWidth: 5, borderColor: S.ink, borderRadius: 18, backgroundColor: '#FFFFFF' },
+  card: {
+    gap: 10,
+    padding: 16,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    elevation: 2,
+    shadowColor: '#101B5C',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+  },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cardTitle: { flex: 1, fontFamily: FONT.extrabold, fontSize: 16, color: S.ink },
   body: { fontFamily: FONT.regular, fontSize: 14, lineHeight: 21, color: S.ink },
@@ -290,9 +312,9 @@ const styles = StyleSheet.create({
     minHeight: 46,
     minWidth: 46,
     paddingHorizontal: 14,
-    borderWidth: 2,
-    borderColor: S.ink,
-    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: S.border,
+    borderRadius: 14,
     backgroundColor: '#FFFFFF',
   },
   btnText: { fontFamily: FONT.bold, fontSize: 14 },

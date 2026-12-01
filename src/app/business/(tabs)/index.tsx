@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import { useAuth } from '../../../auth';
-import { businessApi, openSite, sectionsFor, websiteUrl } from '../../../business/data';
+import { businessApi, openCreate, openEditor, openTemplates, sectionsFor, websiteUrl } from '../../../business/data';
 import { Menu, Numbers } from '../../../business/parts';
+import { ProfileProgress, profileApi } from '../../../business/profile';
+import { useActiveWebsite, WebsiteSwitcher } from '../../../business/websites';
 import { billingApi } from '../../../common';
 import { FONT } from '../../../theme';
 import { Body, Btn, Card, Gate, Row, S, Screen } from '../../../ui';
@@ -14,17 +16,22 @@ export default function BusinessHome() {
   const dashboard = useLoad(() => businessApi.dashboard());
   const billing = useLoad(() => billingApi());
   const credits = useLoad(() => businessApi.credits());
+  const profile = useLoad(() => profileApi.get());
 
   const data = dashboard.data;
   const subscription = billing.data?.subscription;
   const websites = data?.pages ?? [];
-  const live = websites.filter((page) => page.status === 'published').length;
-  const category = websites[0]?.business_category;
+  const website = useActiveWebsite(data?.pages);
+  const pages = website ? [website, ...(website.sub_pages ?? [])] : [];
+  const live = pages.filter((page) => page.status === 'published').length;
+  const views = pages.reduce((total, page) => total + (Number(page.views_count) || 0), 0);
+  const category = website?.business_category;
 
   const reload = () => {
     dashboard.reload();
     billing.reload();
     credits.reload();
+    profile.reload();
   };
 
   return (
@@ -34,16 +41,22 @@ export default function BusinessHome() {
       onRefresh={reload}
       refreshing={dashboard.loading && !!data}>
       <Gate loading={dashboard.loading} error={dashboard.error} retry={reload} ready={!!data} />
+      {profile.data && <ProfileProgress user={profile.data.user} />}
 
       {data && (
         <>
-          <Numbers
-            items={[
-              ['Websites', String(data.websites_count)],
-              ['Live', String(live)],
-              ['Views', String(Number(data.stats.total_views) || 0)],
-            ]}
-          />
+          {website && (
+            <>
+              <WebsiteSwitcher websites={websites} active={website} canCreate={data.can_create_website} />
+              <Numbers
+                items={[
+                  ['Views', String(views)],
+                  ['Pages', String(pages.length)],
+                  ['Live pages', String(live)],
+                ]}
+              />
+            </>
+          )}
 
           {subscription && (
             <Card tone="lime">
@@ -68,22 +81,20 @@ export default function BusinessHome() {
             </Card>
           )}
 
-          {websites.length === 0 ? (
+          {!website ? (
             <Card title="Create your website" icon="plus-circle">
-              <Body muted>Pick a template, add your business details and AI writes the first draft. This opens on pageengine.in.</Body>
-              <Btn title="Create website" icon="external-link" kind="primary" onPress={() => openSite('/pages/create')} />
+              <Body muted>Pick a template, add your business details and AI writes the first draft.</Body>
+              <Btn title="Create website" icon="plus" kind="primary" onPress={() => openCreate()} />
             </Card>
           ) : (
-            <Card title="Your websites" icon="globe">
-              {websites.slice(0, 3).map((page) => (
-                <View key={page.id} style={{ gap: 4 }}>
-                  <Body bold>{page.business_name ?? page.slug}</Body>
-                  <Body small muted>
-                    {page.status === 'published' ? websiteUrl(page.slug) : 'Draft'} · {page.views_count} views
-                  </Body>
-                </View>
-              ))}
-              <Btn title="All websites" icon="arrow-right" onPress={() => router.navigate('/business/websites')} />
+            <Card title="This website" icon="globe">
+              <Body small muted>
+                {website.status === 'published' ? websiteUrl(website.slug) : 'Draft. Publish it to share the link.'}
+              </Body>
+              <Row>
+                <Btn title="Edit website" icon="edit-2" kind="primary" onPress={() => openEditor(website.id)} />
+                <Btn title="All websites" icon="arrow-right" onPress={() => router.navigate('/business/websites')} />
+              </Row>
             </Card>
           )}
 
@@ -94,9 +105,9 @@ export default function BusinessHome() {
                 : []),
               { icon: 'inbox', title: 'Enquiries', hint: 'Messages from your website', onPress: () => router.navigate('/business/enquiries') },
               { icon: 'bar-chart-2', title: 'Analytics', hint: 'Views, devices and sources', onPress: () => router.push('/business/analytics') },
-              { icon: 'plus-circle', title: 'Create website', hint: 'Opens on the website', onPress: () => openSite('/pages/create') },
-              { icon: 'layout', title: 'Templates', hint: 'Opens on the website', onPress: () => openSite('/templates') },
-              { icon: 'at-sign', title: 'Custom domain', hint: 'Opens on the website', onPress: () => openSite('/domains') },
+              { icon: 'plus-circle', title: 'Create website', hint: 'Template and AI draft', onPress: () => openCreate() },
+              { icon: 'layout', title: 'Templates', hint: 'See all designs', onPress: () => openTemplates() },
+              { icon: 'at-sign', title: 'Custom domain', hint: 'Use your own address', onPress: () => router.push('/business/domain') },
             ]}
           />
         </>

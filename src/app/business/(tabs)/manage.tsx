@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
+import { showAlert } from '../../../alert';
 import { businessApi, sectionsFor, type OrderSettings, type Website } from '../../../business/data';
 import { useAction, WebsiteScreen } from '../../../business/parts';
 import { SectionList } from '../../../business/SectionList';
@@ -26,7 +26,7 @@ function ButtonForm({ settings }: { settings: OrderSettings }) {
         onPress={() =>
           run('save', async () => {
             await businessApi.saveOrderSettings({ order_button_label: label.trim(), order_button_url: url.trim() || null });
-            Alert.alert('Saved');
+            showAlert('Saved', undefined, undefined, 'success');
           })
         }
       />

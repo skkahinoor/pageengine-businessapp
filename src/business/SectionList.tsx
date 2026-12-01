@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, Image, StyleSheet, Switch, View } from 'react-native';
+import { Image, StyleSheet, Switch, View } from 'react-native';
 
+import { showAlert } from '../alert';
 import { pickAndUpload } from '../common';
 import { Body, Btn, Card, Chip, Gate, Input, Note, Row, S, Sheet } from '../ui';
 import { useLoad } from '../useLoad';
@@ -17,7 +18,7 @@ function ImageField({ label, value, onChange }: { label: string; value: string; 
       const url = await pickAndUpload();
       if (url) onChange(url);
     } catch (e) {
-      Alert.alert('Could not upload', e instanceof Error ? e.message : '');
+      showAlert('Could not upload', e instanceof Error ? e.message : '', undefined, 'error');
     } finally {
       setBusy(false);
     }
@@ -143,7 +144,7 @@ export function SectionList({ section, website }: { section: Section; website: W
   const items = data?.data ?? [];
 
   const remove = (item: Item) =>
-    Alert.alert(`Delete "${String(item[section.title])}"?`, 'It will be removed from your website.', [
+    showAlert(`Delete "${String(item[section.title])}"?`, 'It will be removed from your website.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => run(`delete-${item.id}`, () => businessApi.removeItem(section, item.id)) },
     ]);

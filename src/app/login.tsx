@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -14,7 +14,7 @@ import { APP_NICHE, COLORS, FONT, NICHES } from '../theme';
 type Errors = { email?: string; password?: string; form?: string };
 
 export default function Login() {
-  const { signIn } = useAuth();
+  const { signIn, notice } = useAuth();
   const insets = useSafeAreaInsets();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -64,10 +64,10 @@ export default function Login() {
           <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
             <Text style={styles.title}>{theme.label} login</Text>
 
-            {!!errors.form && (
+            {!!(errors.form || notice) && (
               <View style={styles.alert} accessibilityRole="alert">
                 <Feather name="alert-circle" size={18} color={COLORS.danger} />
-                <Text style={styles.alertText}>{errors.form}</Text>
+                <Text style={styles.alertText}>{errors.form || notice}</Text>
               </View>
             )}
 
@@ -102,13 +102,13 @@ export default function Login() {
               onSubmitEditing={submit}
             />
 
-            <Pressable style={styles.forgot} accessibilityRole="link" onPress={() => Linking.openURL('https://pageengine.in/forgot-password')}>
+            <Pressable style={styles.forgot} accessibilityRole="link" onPress={() => router.push('/forgot')}>
               <Text style={[styles.link, { color: theme.primary }]}>Forgot password?</Text>
             </Pressable>
 
             <Button title="Log in" color={theme.accent} onPress={submit} loading={loading} />
 
-            <Pressable style={styles.signup} accessibilityRole="link" onPress={() => Linking.openURL(theme.signup)}>
+            <Pressable style={styles.signup} accessibilityRole="link" onPress={() => router.push('/register')}>
               <Text style={styles.signupText}>
                 New here? <Text style={[styles.link, { color: theme.primary }]}>Create a free account</Text>
               </Text>

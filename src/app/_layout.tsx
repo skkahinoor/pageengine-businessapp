@@ -5,10 +5,12 @@ import {
   PlusJakartaSans_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
+import { useAssets } from 'expo-asset';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 
+import { AlertHost } from '../alert';
 import { AuthProvider, useAuth } from '../auth';
 import { SplashView } from '../components/SplashView';
 
@@ -25,7 +27,9 @@ function Root() {
     PlusJakartaSans_800ExtraBold,
   });
   const [waited, setWaited] = useState(false);
-  const fontsDone = fontsLoaded || !!fontError;
+  const [assets, assetError] = useAssets([require('../../assets/brand/mark.png')]);
+  // fonts and the logo first, so nothing pops in late
+  const fontsDone = (fontsLoaded || !!fontError) && (!!assets || !!assetError);
 
   useEffect(() => {
     if (!fontsDone) return;
@@ -47,6 +51,8 @@ function Root() {
       </Stack.Protected>
       <Stack.Protected guard={!user}>
         <Stack.Screen name="login" />
+        <Stack.Screen name="register" />
+        <Stack.Screen name="forgot" />
       </Stack.Protected>
     </Stack>
   );
@@ -56,6 +62,7 @@ export default function Layout() {
   return (
     <AuthProvider>
       <Root />
+      <AlertHost />
     </AuthProvider>
   );
 }

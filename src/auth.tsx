@@ -10,6 +10,8 @@ const USER_KEY = 'pe_user';
 type Auth = {
   ready: boolean;
   user: User | null;
+  /** Why the app logged the user out on its own. */
+  notice: string;
   signIn: (email: string, password: string, niche: Niche) => Promise<void>;
   signOut: () => Promise<void>;
   rename: (name: string) => Promise<void>;
@@ -38,12 +40,20 @@ async function clearSession() {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [notice, setNotice] = useState('');
 
   // Restore the saved session when the app opens
   useEffect(() => {
-    const expired = () => {
-      clearSession().catch(() => {});
-      setUser(null);
+    // One refused request is not enough: log out only if the session itself is refused
+    const expired = async (path: string) => {
+      try {
+        await api('/auth/me');
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.status !== 401) return;
+        await clearSession().catch(() => {});
+        setNotice(`You were logged out because the server ended this session (${path}). Please log in again.`);
+        setUser(null);
+      }
     };
     (async () => {
       try {
@@ -77,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await SecureStore.setItemAsync(TOKEN_KEY, res.token);
     setAuth(res.token);
     await SecureStore.setItemAsync(USER_KEY, JSON.stringify(saved));
+    setNotice('');
     setUser(saved);
   };
 
@@ -95,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(saved);
   };
 
-  return <AuthContext.Provider value={{ ready, user, signIn, signOut, rename }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ready, user, notice, signIn, signOut, rename }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
